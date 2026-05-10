@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - Chat</title>
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+
+<header>
+    <h1>Sistema de Chat</h1>
+</header>
+
+<div class="container">
+    <h2>Login</h2>
+    
+    <input type="text" id="username" placeholder="Digite seu nome"><br><br>
+    <input type="password" id="password" placeholder="Digite sua senha"><br><br>
+    
+    <button onclick="login()">Entrar</button>
+</div>
+
+<footer>
+    <p>IFRN campus Santa Cruz</p>
+    <p>Trabalho de Programação para Internet</p>
+    <p>Prof. Marcelo Figueiredo Barbosa Júnior</p>
+    <p>
+    <a href="devs.html">
+        Desenvolvedores
+    </a>
+</p>
+</footer>
+
+<script>
+function login(){
+    const user = document.getElementById('username').value;
+    const pass = document.getElementById('password').value;
+
+    
+    if(user === "" || pass === ""){
+        alert("Preencha todos os campos!");
+        return;
+    }
+
+    
+    if(user === "mimmarcelo" && pass === "teste123" || user === "felipao" && pass === "tvirus"
+        || user === "miguelito" && pass === "nadandoateofim" || user === "renanzitos" && pass === "programandoatemorrer" || user === "callee" && pass === "ateeurenascer"
+    ){
+        localStorage.setItem('user', user);
+        window.location.href = "chat.html";
+    } else {
+        alert("Usuário ou senha inválidos!");
+    }
+    
+}
+
+document.addEventListener("keypress", function(event){
+
+    if(event.key === "Enter"){
+        login();
+    }
+
+});
+
+</script>
+
+</body>
+</html>

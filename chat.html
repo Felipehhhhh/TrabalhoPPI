@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat</title>
+
+    <link rel="stylesheet" href="chat.css">
+</head>
+<body>
+
+<header>
+    <h1>Chat</h1>
+</header>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <h3>Conversas</h3>
+
+        <button onclick="trocarConversa('Grupo da atividade PPI')">
+            Grupo da atividade PPI
+        </button>
+
+        <button onclick="trocarConversa('Info 3V')">
+            Info 3V
+        </button>
+        
+        <button onclick="trocarConversa('Resenha com os mano')">
+            Resenha com os mano
+        </button>
+
+        <button class="clear-btn" onclick="limparConversa()">
+            Limpar Conversa
+        </button>
+
+        <button class="logout-btn" onclick="logout()">
+            Sair
+        </button>
+
+    </aside>
+
+    <!-- CHAT -->
+    <main class="container">
+
+        <h2 id="nomeConversa">
+            Bem-vindo ao Chat
+        </h2>
+
+        <p id="userName"></p>
+
+        <div class="chat-box" id="chatBox"></div>
+
+        <div class="input-area">
+
+            <input
+            type="text"
+            id="message"
+            placeholder="Digite sua mensagem">
+
+            <button onclick="sendMessage()">
+                Enviar
+            </button>
+
+        </div>
+
+    </main>
+
+</div>
+
+<footer>
+    <p>IFRN campus Santa Cruz</p>
+    <p>Trabalho de Programação para Internet</p>
+    <p>Prof. Marcelo Figueiredo Barbosa Júnior</p>
+    <p>
+    <a href="devs.html">
+        Desenvolvedores
+    </a>
+</p>
+</footer>
+
+<script>
+const user = localStorage.getItem('user');
+
+if(!user){
+    alert("Você precisa fazer login!");
+    window.location.href = "login.html";
+}
+
+let conversaAtual = "Grupo da atividade PPI";
+
+// carrega conversas salvas
+let conversas =
+JSON.parse(localStorage.getItem("conversas")) || {};
+
+window.onload = function(){
+
+    document.getElementById('userName').innerText =
+    "Usuário: " + user;
+
+    carregarMensagens();
+}
+
+function sendMessage(){
+
+    const input =
+    document.getElementById('message');
+
+    const msg = input.value.trim();
+
+    if(msg === ""){
+        return;
+    }
+
+    // cria conversa se não existir
+    if(!conversas[conversaAtual]){
+        conversas[conversaAtual] = [];
+    }
+
+    // adiciona mensagem
+    conversas[conversaAtual].push({
+        usuario: user,
+        texto: msg
+    });
+
+    // salva no localStorage
+    localStorage.setItem(
+        "conversas",
+        JSON.stringify(conversas)
+    );
+
+    // atualiza chat
+    carregarMensagens();
+
+    // limpa input
+    input.value = "";
+}
+
+function carregarMensagens(){
+
+    const chatBox =
+    document.getElementById('chatBox');
+
+    // limpa chat
+    chatBox.innerHTML = "";
+
+    // se não existir conversa
+    if(!conversas[conversaAtual]){
+        return;
+    }
+
+    // percorre mensagens
+    conversas[conversaAtual].forEach(function(msg){
+
+        const mensagem =
+        document.createElement('p');
+
+        mensagem.textContent =
+        msg.usuario + ": " + msg.texto;
+
+        // classe da mensagem
+        if(msg.usuario === user){
+            mensagem.classList.add("my-message");
+        }else{
+            mensagem.classList.add("other-message");
+        }
+
+        chatBox.appendChild(mensagem);
+
+    });
+
+    // scroll automático
+    chatBox.scrollTop =
+    chatBox.scrollHeight;
+}
+
+function trocarConversa(nome){
+
+    conversaAtual = nome;
+
+    document.getElementById('nomeConversa')
+    .innerText = nome;
+
+    carregarMensagens();
+}
+
+function logout(){
+
+    localStorage.removeItem('user');
+
+    window.location.href = "login.html";
+}
+
+document.addEventListener("DOMContentLoaded", function(){
+
+    document
+    .getElementById("message")
+    .addEventListener("keypress", function(e){
+
+        if(e.key === "Enter"){
+            sendMessage();
+        }
+
+    });
+
+});
+function limparConversa(){
+
+    const confirmar =
+    confirm("Deseja apagar todas as mensagens desta conversa?");
+
+    if(!confirmar){
+        return;
+    }
+
+    // limpa a conversa atual
+    conversas[conversaAtual] = [];
+
+    // salva no localStorage
+    localStorage.setItem(
+        "conversas",
+        JSON.stringify(conversas)
+    );
+
+    // atualiza tela
+    carregarMensagens();
+}
+</script>
+
+</body>
+</html>
